@@ -1,9 +1,17 @@
+/* HERO — matches home page hero size */
 .page-hero {
-  min-height: 55vh;
+  min-height: 100vh;
+  max-height: 100vh;
   display: flex;
   align-items: center;
-  padding: 80px 0;
+  justify-content: center;
+  padding: 100px 0 80px;
   color: white;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  position: relative;
+  overflow: hidden;
 }
 .page-hero-tag {
   display: inline-block;
@@ -32,8 +40,8 @@
   font-weight: 800; color: var(--c-heading); margin-bottom: 46px;
 }
 .stories-hero {
-  background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.4)),
-    url('/images/hero.png') center/cover no-repeat;
+  background: linear-gradient(to bottom, transparent 40%, rgba(5,20,10,0.55) 65%, rgba(5,20,10,0.90) 100%),
+    url('/images/stories_hero.jpg') center/cover no-repeat;
 }
 
 .filter-section {

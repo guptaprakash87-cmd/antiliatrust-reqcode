@@ -1,12 +1,23 @@
 /* NEWS & EVENTS — CSS variable based for dark/light mode */
 
+/* HERO — matches home page hero size */
 .page-hero {
-  min-height: 55vh; display: flex; align-items: center;
-  padding: 80px 0; color: white;
+  min-height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 0 80px;
+  color: white;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  position: relative;
+  overflow: hidden;
 }
 .news-hero {
-  background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.4)),
-    url('/images/hero.png') center/cover no-repeat;
+  background: linear-gradient(to bottom, transparent 40%, rgba(5,20,10,0.55) 65%, rgba(5,20,10,0.90) 100%),
+    url('/images/news_hero.jpg') center/cover no-repeat;
 }
 .page-hero-tag {
   display: inline-block; background: rgba(255,255,255,0.15);

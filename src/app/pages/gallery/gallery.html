@@ -37,7 +37,7 @@
 <section class="gallery-section">
   <div class="container">
     <div class="gallery-grid">
-      <div class="gallery-item" *ngFor="let item of filteredItems">
+      <div class="gallery-item" *ngFor="let item of filteredItems" (click)="openZoom(item)" title="Click to zoom">
         <div class="gallery-visual"
              [style.background-image]="'url(' + item.img + ')'">
         </div>
@@ -45,6 +45,7 @@
           <span class="gallery-cat">{{ item.category }}</span>
           <h4>{{ item.title }}</h4>
           <p>{{ item.desc }}</p>
+          <span class="zoom-hint"><i class="bi bi-zoom-in"></i> Click to zoom</span>
         </div>
       </div>
     </div>
@@ -53,6 +54,18 @@
     </div>
   </div>
 </section>
+
+<!-- GALLERY LIGHTBOX -->
+<div class="gallery-lightbox" *ngIf="zoomedItem" (click)="closeZoom()">
+  <button class="lightbox-close" (click)="closeZoom()" aria-label="Close">&times;</button>
+  <div class="lightbox-content" (click)="$event.stopPropagation()">
+    <img [src]="zoomedItem.img" [alt]="zoomedItem.title" class="lightbox-img">
+    <div class="lightbox-info">
+      <h4 class="lightbox-title">{{ zoomedItem.title }}</h4>
+      <p class="lightbox-desc">{{ zoomedItem.desc }}</p>
+    </div>
+  </div>
+</div>
 
 <!-- DOCUMENTARY VIDEO SECTION -->
 <section class="documentary-section">

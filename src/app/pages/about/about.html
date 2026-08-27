@@ -67,7 +67,7 @@
     <div class="row g-4 justify-content-center">
       <div class="col-lg-3 col-md-6" *ngFor="let member of team">
         <div class="team-card">
-          <div class="team-avatar">
+          <div class="team-avatar" [class.clickable-avatar]="member.photo" (click)="member.photo && openZoom(member.photo, member.name)" [title]="member.photo ? 'Click to zoom' : ''">
             <img *ngIf="member.photo" [src]="member.photo" [alt]="member.name" class="team-photo">
             <span *ngIf="!member.photo">{{ member.initials }}</span>
           </div>
@@ -91,6 +91,15 @@
     </div>
   </div>
 </section>
+
+<!-- PHOTO LIGHTBOX -->
+<div class="photo-lightbox" *ngIf="zoomedPhoto" (click)="closeZoom()">
+  <button class="lightbox-close" (click)="closeZoom()" aria-label="Close">&times;</button>
+  <div class="lightbox-content" (click)="$event.stopPropagation()">
+    <img [src]="zoomedPhoto.src" [alt]="zoomedPhoto.alt" class="lightbox-img">
+    <p class="lightbox-caption">{{ zoomedPhoto.alt }}</p>
+  </div>
+</div>
 
 <app-footer></app-footer>
 

@@ -13,6 +13,19 @@ import { FooterComponent } from '../../layout/footer/footer';
 })
 export class About {
 
+  /** Lightbox state */
+  zoomedPhoto: { src: string; alt: string } | null = null;
+
+  openZoom(src: string, alt: string) {
+    this.zoomedPhoto = { src, alt };
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeZoom() {
+    this.zoomedPhoto = null;
+    document.body.style.overflow = '';
+  }
+
   values = [
     { icon: '🤲', title: 'Human Dignity', desc: 'Every person, regardless of their condition on the street, deserves to be treated with dignity, respect and compassion.' },
     { icon: '❤️', title: 'Compassion', desc: 'We approach every individual we rescue with empathy — listening to their story before we offer any help.' },
@@ -28,7 +41,7 @@ export class About {
       role: 'Founder & Chief Executive Officer',
       desc: 'Om Prakash Gupta is the Founder and CEO of Antilia Trust. His unwavering dedication to rescuing and rehabilitating beggars and destitute persons has transformed thousands of lives across Karnataka and beyond.',
       initials: 'OG',
-      photo: '/images/founder_om_prakash_gupta.jpg'
+      photo: ''
     }
   ];
 

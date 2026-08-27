@@ -1,8 +1,19 @@
 /* CONTACT — CSS variable based for dark/light mode */
 
+/* HERO — matches home page hero size */
 .page-hero {
-  min-height: 55vh; display: flex; align-items: center;
-  padding: 80px 0; color: white;
+  min-height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 0 80px;
+  color: white;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  position: relative;
+  overflow: hidden;
 }
 .contact-hero {
   background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.4)),

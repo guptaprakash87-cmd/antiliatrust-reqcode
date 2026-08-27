@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../layout/header/header';
 import { FooterComponent } from '../../layout/footer/footer';
@@ -11,7 +12,7 @@ import { FooterComponent } from '../../layout/footer/footer';
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
-export class HomeComponent implements OnInit, AfterViewInit {
+export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   currentSlide = 0;
   livesImpacted = 0;
   shelters = 0;
@@ -20,6 +21,9 @@ export class HomeComponent implements OnInit, AfterViewInit {
   activeVoiceTab = 'leadership';
   currentVoice = 0;
   countersStarted = false;
+  private slideTimer: any = null;
+
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
   slides = [
     {
@@ -170,13 +174,34 @@ export class HomeComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit() {
-    // Slider auto-play has been removed as per user request.
-    // It now only changes on explicit arrow clicks.
+    if (isPlatformBrowser(this.platformId)) {
+      this.startAutoPlay();
+    }
   }
 
   ngAfterViewInit() {
+    if (!isPlatformBrowser(this.platformId)) return;
     this.setupScrollReveal();
     this.setupCounterObserver();
+  }
+
+  ngOnDestroy() {
+    this.stopAutoPlay();
+  }
+
+  startAutoPlay() {
+    this.slideTimer = setInterval(() => {
+      this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+    }, 4000);
+  }
+
+  stopAutoPlay() {
+    if (this.slideTimer) { clearInterval(this.slideTimer); this.slideTimer = null; }
+  }
+
+  resetAutoPlay() {
+    this.stopAutoPlay();
+    this.startAutoPlay();
   }
 
   setupScrollReveal() {
@@ -186,18 +211,37 @@ export class HomeComponent implements OnInit, AfterViewInit {
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
   }
 
+  startCounters() {
+    if (this.countersStarted) return;
+    this.countersStarted = true;
+    this.animateCounter('livesImpacted', 25000);
+    this.animateCounter('shelters', 48);
+    this.animateCounter('vocationalTrainees', 8500);
+    this.animateCounter('districtsReached', 32);
+  }
+
   setupCounterObserver() {
     const statsEl = document.querySelector('.stats-section');
-    if (!statsEl) return;
+    if (!statsEl) {
+      // Fallback: start immediately if element not found
+      setTimeout(() => this.startCounters(), 500);
+      return;
+    }
+
+    // Check if already in viewport on load — start right away
+    const rect = statsEl.getBoundingClientRect();
+    if (rect.top < window.innerHeight) {
+      setTimeout(() => this.startCounters(), 400);
+      return;
+    }
+
+    // Otherwise watch for scroll into view
     const obs = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && !this.countersStarted) {
-        this.countersStarted = true;
-        this.animateCounter('livesImpacted', 25000);
-        this.animateCounter('shelters', 48);
-        this.animateCounter('vocationalTrainees', 8500);
-        this.animateCounter('districtsReached', 32);
+      if (entries[0].isIntersecting) {
+        this.startCounters();
+        obs.disconnect();
       }
-    }, { threshold: 0.3 });
+    }, { threshold: 0.05 });
     obs.observe(statsEl);
   }
 
@@ -210,9 +254,9 @@ export class HomeComponent implements OnInit, AfterViewInit {
     }, 20);
   }
 
-  nextSlide() { this.currentSlide = (this.currentSlide + 1) % this.slides.length; }
-  previousSlide() { this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length; }
-  goToSlide(i: number) { this.currentSlide = i; }
+  nextSlide()     { this.currentSlide = (this.currentSlide + 1) % this.slides.length; this.resetAutoPlay(); }
+  previousSlide() { this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length; this.resetAutoPlay(); }
+  goToSlide(i: number) { this.currentSlide = i; this.resetAutoPlay(); }
   nextVoice() { this.currentVoice = (this.currentVoice + 1) % this.currentVoices.length; }
   prevVoice() { this.currentVoice = (this.currentVoice - 1 + this.currentVoices.length) % this.currentVoices.length; }
   setVoiceTab(tab: string) { this.activeVoiceTab = tab; this.currentVoice = 0; }

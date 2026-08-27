@@ -16,6 +16,19 @@ export class Gallery {
   categories = ['All', 'Rescue & Shelter', 'Healthcare', 'Skill Training', 'Nutrition', 'Social Reintegration', 'Events'];
   activeFilter = 'All';
 
+  /** Lightbox */
+  zoomedItem: { img: string; title: string; desc: string } | null = null;
+
+  openZoom(item: { img: string; title: string; desc: string }) {
+    this.zoomedItem = item;
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeZoom() {
+    this.zoomedItem = null;
+    document.body.style.overflow = '';
+  }
+
   items = [
     { category: 'Rescue & Shelter', emoji: '🏠', img: '/images/gallery/shelter_home.jpg',    title: 'Shanti Bhavan Shelter — Dharwad',        desc: 'A safe, clean living space newly constructed for rescued destitute women.' },
     { category: 'Rescue & Shelter', emoji: '🌟', img: '/images/gallery/night_rescue.jpg',    title: 'Night Rescue Operations — Bangalore',    desc: 'Our mobile team providing emergency blankets and shelter transport on a winter night.' },
@@ -28,7 +41,7 @@ export class Gallery {
     { category: 'Social Reintegration', emoji: '🤝', img: '/images/gallery/family_reunion.jpg', title: 'Family Reunification — Bihar',     desc: 'A mother reunited with her lost son after 4 years, facilitated by our tracing team.' },
     { category: 'Social Reintegration', emoji: '💳', img: '/images/gallery/identity_camp.jpg', title: 'Identity Camp — Rural Karnataka',   desc: 'Assisting rehabilitated persons in securing Aadhaar cards and bank accounts.' },
     { category: 'Events',           emoji: '🎉', img: '/images/gallery/independence_day.jpg', title: 'Independence Day — Main Shelter',     desc: 'Shelter residents celebrating Independence Day with cultural performances.' },
-    { category: 'Events',           emoji: '🏆', img: '/images/gallery/ngo_award.jpg',      title: 'NGO Excellence Award',                  desc: 'Our CEO receiving the State Award for outstanding work in beggar rehabilitation.' },
+    { category: 'Events',           emoji: '📚', img: '/images/children_classroom_new.webp',  title: 'Children Education Drive — Shelter School', desc: 'Young smiling children attending classes at our shelter school, embracing education with joy.' },
   ];
 
   get filteredItems() {
