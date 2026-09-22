@@ -41,7 +41,7 @@ export class About {
       role: 'Founder & Chief Executive Officer',
       desc: 'Om Prakash Gupta is the Founder and CEO of Antilia Trust. His unwavering dedication to rescuing and rehabilitating beggars and destitute persons has transformed thousands of lives across Karnataka and beyond.',
       initials: 'OG',
-      photo: ''
+      photo: '/images/founder_om_prakash_gupta.jpg'
     }
   ];
 

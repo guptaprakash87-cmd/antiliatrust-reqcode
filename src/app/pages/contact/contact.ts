@@ -22,7 +22,6 @@ export class Contact {
     { icon: '📍', title: 'Registered Office', lines: ['Antilia Trust', 'Shanti Enclave Apartment, Road No 16A', 'Aparna Bank Colony, Ramjaipal Nagar', 'Patna – 801503, Bihar, India'] },
     { icon: '🏢', title: 'Corporate Address', lines: ['ANTILIA TRUST', '#30, 13th Main, 10th Cross', 'ITI Layout, Bangalore – 560068', 'Karnataka, India'] },
     { icon: '📧', title: 'Email Us', lines: ['antiliatrust@gmail.com'] },
-    { icon: '📞', title: 'Call Us', lines: ['+91 89719 60567'] },
     { icon: '👤', title: 'FOUNDER & CEO', lines: ['MR. OM PRAKASH GUPTA', 'Founder & Chief Executive Officer'], image: '/images/founder_om_prakash_gupta.jpg' },
   ];
 
