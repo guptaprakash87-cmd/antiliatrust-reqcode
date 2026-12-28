@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, AfterViewInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, OnInit, AfterViewInit, OnDestroy, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../layout/header/header';
 import { FooterComponent } from '../../layout/footer/footer';
@@ -22,15 +21,24 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   currentVoice = 0;
   countersStarted = false;
   private slideTimer: any = null;
+  private counterTimers: any[] = [];
+  private initTimers: any[] = [];
+  private revealObserver: IntersectionObserver | null = null;
+  private counterObserver: IntersectionObserver | null = null;
+  private scrollHandler: (() => void) | null = null;
+  private isDestroyed = false;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   slides = [
     {
       src: '/images/hero_antilia_collage.jpg',
-      overlay: 'rgba(5,20,12,0.42)',
-      title: '',
-      description: 'Antilia Trust rehabilitates beggars and non-livelihood communities — providing shelter, food, healthcare, skill training and a path back to dignified life.'
+      overlay: 'rgba(5,20,12,0.58)',
+      title: 'RECRUITMENT NOTIFICATION 2027',
+      description: ''
     },
     {
       src: '/images/sampleabout.png',
@@ -181,17 +189,37 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit() {
     if (!isPlatformBrowser(this.platformId)) return;
-    this.setupScrollReveal();
-    this.setupCounterObserver();
+    // Wait for SSR hydration to complete before observing DOM nodes
+    const t = setTimeout(() => {
+      if (this.isDestroyed) return;
+      this.setupScrollReveal();
+      this.setupCounterObserver();
+      this.setupScrollFallback();
+    }, 50);
+    this.initTimers.push(t);
   }
 
   ngOnDestroy() {
+    this.isDestroyed = true;
     this.stopAutoPlay();
+    this.counterTimers.forEach(id => clearInterval(id));
+    this.counterTimers = [];
+    this.initTimers.forEach(id => clearTimeout(id));
+    this.initTimers = [];
+    if (this.revealObserver) { this.revealObserver.disconnect(); this.revealObserver = null; }
+    if (this.counterObserver) { this.counterObserver.disconnect(); this.counterObserver = null; }
+    if (this.scrollHandler && isPlatformBrowser(this.platformId)) {
+      window.removeEventListener('scroll', this.scrollHandler);
+      this.scrollHandler = null;
+    }
   }
 
   startAutoPlay() {
+    this.stopAutoPlay();
     this.slideTimer = setInterval(() => {
+      if (this.isDestroyed) return;
       this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+      this.cdr.detectChanges();
     }, 4000);
   }
 
@@ -204,15 +232,49 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.startAutoPlay();
   }
 
+  private revealInViewport() {
+    document.querySelectorAll('.reveal:not(.visible)').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 100 && rect.bottom > -80) {
+        el.classList.add('visible');
+      }
+    });
+  }
+
   setupScrollReveal() {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    if (this.revealObserver) this.revealObserver.disconnect();
+    this.revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          this.revealObserver?.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.01, rootMargin: '0px 0px 100px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => this.revealObserver?.observe(el));
+    this.revealInViewport();
+  }
+
+  setupScrollFallback() {
+    if (this.scrollHandler) return;
+    this.scrollHandler = () => {
+      if (this.isDestroyed) return;
+      this.revealInViewport();
+      if (!this.countersStarted) {
+        const statsEl = document.querySelector('.stats-section');
+        if (statsEl) {
+          const rect = statsEl.getBoundingClientRect();
+          if (rect.top < window.innerHeight + 120 && rect.bottom > -80) {
+            this.startCounters();
+          }
+        }
+      }
+    };
+    window.addEventListener('scroll', this.scrollHandler, { passive: true });
   }
 
   startCounters() {
-    if (this.countersStarted) return;
+    if (this.countersStarted || this.isDestroyed) return;
     this.countersStarted = true;
     this.animateCounter('livesImpacted', 25000);
     this.animateCounter('shelters', 48);
@@ -223,35 +285,44 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   setupCounterObserver() {
     const statsEl = document.querySelector('.stats-section');
     if (!statsEl) {
-      // Fallback: start immediately if element not found
-      setTimeout(() => this.startCounters(), 500);
+      const t = setTimeout(() => this.startCounters(), 300);
+      this.initTimers.push(t);
       return;
     }
 
-    // Check if already in viewport on load — start right away
     const rect = statsEl.getBoundingClientRect();
-    if (rect.top < window.innerHeight) {
-      setTimeout(() => this.startCounters(), 400);
+    if (rect.top < window.innerHeight + 120) {
+      const t = setTimeout(() => this.startCounters(), 250);
+      this.initTimers.push(t);
       return;
     }
 
-    // Otherwise watch for scroll into view
-    const obs = new IntersectionObserver((entries) => {
+    if (this.counterObserver) this.counterObserver.disconnect();
+    this.counterObserver = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
         this.startCounters();
-        obs.disconnect();
+        this.counterObserver?.disconnect();
       }
-    }, { threshold: 0.05 });
-    obs.observe(statsEl);
+    }, { threshold: 0.01, rootMargin: '0px 0px 120px 0px' });
+    this.counterObserver.observe(statsEl);
   }
 
   animateCounter(field: keyof HomeComponent, target: number) {
     let current = 0;
     const interval = setInterval(() => {
+      if (this.isDestroyed) {
+        clearInterval(interval);
+        return;
+      }
       current += Math.ceil(target / 80);
-      if (current >= target) { current = target; clearInterval(interval); }
+      if (current >= target) {
+        current = target;
+        clearInterval(interval);
+      }
       (this[field] as number) = current;
+      this.cdr.detectChanges();
     }, 20);
+    this.counterTimers.push(interval);
   }
 
   nextSlide()     { this.currentSlide = (this.currentSlide + 1) % this.slides.length; this.resetAutoPlay(); }

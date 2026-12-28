@@ -8,12 +8,44 @@
     <div class="container">
 
       <!-- TEXT BLOCK -->
-      <div class="hero-text-block">
+      <div class="hero-text-block" *ngIf="currentSlide !== 0">
         <h1>{{ slides[currentSlide].title }}</h1>
         <p>{{ slides[currentSlide].description }}</p>
         <div class="hero-buttons">
           <button class="btn-hero-primary" routerLink="/our-work">Explore Our Work</button>
           <button class="btn-hero-outline" routerLink="/impact-stories">Read Stories</button>
+        </div>
+      </div>
+
+      <!-- RECRUITMENT NOTIFICATION (SLIDE 1 ONLY) -->
+      <div class="hero-text-block hero-recruit-block"
+           *ngIf="currentSlide === 0"
+           (mouseenter)="stopAutoPlay()"
+           (mouseleave)="resetAutoPlay()"
+           (focusin)="stopAutoPlay()"
+           (focusout)="resetAutoPlay()">
+        <span class="hero-recruit-tag">RECRUITMENT OPEN</span>
+        <h1 class="hero-recruit-title">RECRUITMENT NOTIFICATION 2027</h1>
+        <p class="hero-recruit-line">Antilia Trust invites applications for various positions under its social welfare initiatives.</p>
+        <p class="hero-recruit-meta">
+          <strong>Job Locations:</strong> Rohtas &amp; Aurangabad, Bihar &nbsp;|&nbsp;
+          <strong>Last Date to Apply:</strong> 07 January 2027
+        </p>
+        <p class="hero-recruit-subhead">How to Apply</p>
+        <p class="hero-recruit-line hero-recruit-apply">
+          Interested candidates may download the detailed recruitment advertisement and submit their updated Resume/CV along with relevant supporting documents to our official email address.
+        </p>
+        <p class="hero-recruit-meta">
+          <strong>Email:</strong>&nbsp;<a class="hero-recruit-email" href="mailto:antiliatrust@gmail.com?subject=Application%20for%20%5BPost%20Name%5D">antiliatrust@gmail.com</a> &nbsp;|&nbsp;
+          <strong>Subject:</strong> Application for [Post Name]
+        </p>
+        <div class="hero-buttons hero-recruit-buttons">
+          <a class="btn-hero-primary hero-recruit-btn"
+             href="/docs/Antilia_Trust_Recruitment_2027.pdf"
+             download="Antilia_Trust_Recruitment_2027.pdf"
+             rel="noopener">DOWNLOAD RECRUITMENT PDF ↓</a>
+          <button class="btn-hero-outline hero-recruit-btn-outline" routerLink="/our-work">Explore Our Work</button>
+          <button class="btn-hero-outline hero-recruit-btn-outline" routerLink="/impact-stories">Read Stories</button>
         </div>
       </div>
 

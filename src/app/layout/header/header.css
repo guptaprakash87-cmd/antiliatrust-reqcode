@@ -14,6 +14,7 @@
 .navbar .container {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 16px;
   position: relative;
 }
@@ -174,6 +175,18 @@
 }
 
 /* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) and (min-width: 1025px) {
+  .navbar .container { gap: 10px; }
+  .brand-name { font-size: 17px; letter-spacing: 1px; }
+  .nav-logo-img { height: 42px; }
+  .nav-links ul li a { font-size: 14px; padding: 7px 9px; white-space: nowrap; }
+  .nav-links ul li a::after { left: 9px; }
+  .nav-links ul li a:hover::after,
+  .nav-links ul li a.active::after { width: calc(100% - 18px); }
+  .donate-btn { padding: 8px 14px; font-size: 13px; margin-left: 6px; }
+  .theme-toggle { width: 36px; height: 36px; font-size: 15px; }
+}
+
 @media (max-width: 1024px) {
   .nav-right { order: 3; }
   .hamburger { display: flex; order: 4; }
